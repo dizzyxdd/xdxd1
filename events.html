@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Events — 5D Business Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #0F0E0C; --dark2: #161410;
+    --cream: #F5EFE4; --gold: #C9A96E; --gold-light: #d9be8e;
+    --muted: rgba(245,239,228,0.5); --muted2: rgba(245,239,228,0.25);
+    --border: rgba(201,169,110,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--dark); color: var(--cream); font-family: 'Jost', sans-serif; font-weight: 300; line-height: 1.8; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; opacity: 0.4; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 0 clamp(1.5rem,5vw,5rem); display: flex; align-items: center; justify-content: space-between; height: 76px; transition: background 0.4s; }
+  nav.scrolled { background: rgba(15,14,12,0.93); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 300; letter-spacing: 0.18em; color: var(--cream); text-decoration: none; text-transform: uppercase; }
+  .nav-logo em { color: var(--gold); font-style: italic; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-cta { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dark); background: var(--gold); padding: 0.6rem 1.4rem; text-decoration: none; transition: background 0.3s; }
+  .nav-cta:hover { background: var(--gold-light); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { width: 22px; height: 1px; background: var(--cream); display: block; }
+  @media(max-width:860px) { .nav-links,.nav-cta { display:none; } .hamburger { display:flex; } }
+  .mobile-menu { display: none; position: fixed; inset: 0; background: rgba(15,14,12,0.98); z-index: 1001; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--cream); text-decoration: none; transition: color 0.3s; }
+  .mobile-menu a:hover { color: var(--gold); }
+  .mobile-close { position: absolute; top: 2rem; right: 2rem; font-size: 1.5rem; color: var(--cream); cursor: pointer; background: none; border: none; z-index: 10001; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+
+  #hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: clamp(7rem,22vh,13rem) clamp(1.5rem,8vw,10rem) clamp(4rem,8vh,6rem); position: relative; overflow: hidden; }
+  #hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,169,110,0.06), transparent 70%); }
+  .hero-label { font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 2.5rem; opacity:0; animation: fadeUp 1s 0.3s forwards; }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem,7vw,6.5rem); font-weight: 300; line-height: 1.06; margin-bottom: 2rem; opacity:0; animation: fadeUp 1s 0.5s forwards; }
+  .hero-title em { color: var(--gold); font-style: italic; }
+  .hero-sub { font-size: clamp(0.9rem,1.5vw,1.05rem); color: var(--muted); max-width: 520px; margin: 0 auto 3.5rem; opacity:0; animation: fadeUp 1s 0.7s forwards; line-height: 1.85; }
+  .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; opacity:0; animation: fadeUp 1s 0.9s forwards; }
+
+  .btn-gold { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dark); background: var(--gold); padding: 1rem 2.2rem; text-decoration: none; transition: background 0.3s; display: inline-block; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); background: transparent; border: 1px solid rgba(245,239,228,0.25); padding: 1rem 2.2rem; text-decoration: none; transition: border-color 0.3s, color 0.3s; display: inline-block; }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .section-label { font-size: 0.62rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; display: block; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,4vw,3.5rem); font-weight: 300; line-height: 1.15; margin-bottom: 2rem; }
+  .section-title em { color: var(--gold); font-style: italic; }
+  .section-body { color: var(--muted); font-size: 1rem; line-height: 1.9; }
+  .section-body p + p { margin-top: 1.2rem; }
+
+  #what { padding: clamp(5rem,12vw,10rem) clamp(1.5rem,8vw,10rem); background: var(--dark2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+  @media(max-width:860px) { .two-col { grid-template-columns:1fr; gap:3rem; } }
+
+  .detail-row { display: flex; gap: 2rem; align-items: flex-start; padding: 1.4rem 0; border-bottom: 1px solid var(--border); }
+  .detail-row:first-child { border-top: 1px solid var(--border); }
+  .detail-key { font-size: 0.58rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); min-width: 80px; flex-shrink: 0; padding-top: 0.15rem; }
+  .detail-val { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--cream); line-height: 1.4; }
+  .detail-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .why-box { background: var(--dark); border: 1px solid var(--border); padding: 2.5rem; }
+  .why-label { font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); display: block; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+  .why-item { padding: 1.4rem 0; border-bottom: 1px solid var(--border); }
+  .why-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .why-item-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; line-height: 1.3; margin-bottom: 0.4rem; }
+  .why-item-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.8; }
+
+  #testimonial { padding: clamp(5rem,12vw,10rem) clamp(1.5rem,8vw,10rem); text-align: center; }
+  .bq { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.5rem,3vw,2.2rem); font-weight: 300; color: var(--cream); line-height: 1.5; max-width: 800px; margin: 0 auto 2rem; }
+  .bq-author { font-size: 0.62rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); }
+
+  #for-you { padding: clamp(5rem,12vw,10rem) clamp(1.5rem,8vw,10rem); background: var(--dark2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .for-you-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 7rem; align-items: start; }
+  @media(max-width:860px) { .for-you-grid { grid-template-columns:1fr; gap:3rem; } }
+  .criterion { padding: 1.3rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; color: var(--muted); line-height: 1.8; display: flex; gap: 1.2rem; }
+  .criterion:first-child { border-top: 1px solid var(--border); }
+  .criterion::before { content: '—'; color: var(--gold); flex-shrink: 0; }
+
+  #upcoming { padding: clamp(5rem,12vw,10rem) clamp(1.5rem,8vw,10rem); }
+  .upcoming-center { max-width: 720px; margin: 0 auto; text-align: center; }
+  .upcoming-card { border: 1px solid var(--border); padding: 3.5rem 3rem; margin: 3rem 0; position: relative; text-align: left; }
+  .upcoming-card::before { content: ''; position: absolute; top: 14px; left: 14px; width: 20px; height: 20px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); opacity: 0.35; }
+  .upcoming-card::after  { content: ''; position: absolute; bottom: 14px; right: 14px; width: 20px; height: 20px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); opacity: 0.35; }
+  .upcoming-status { font-size: 0.58rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 1rem; }
+  .upcoming-title { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.8rem,3vw,2.6rem); margin-bottom: 1.2rem; }
+  .upcoming-desc { font-size: 0.92rem; color: var(--muted); line-height: 1.85; }
+  .upcoming-desc p + p { margin-top: 1rem; }
+  .upcoming-link { margin-top: 2.5rem; }
+
+  #cta { padding: clamp(5rem,12vw,10rem) clamp(1.5rem,8vw,10rem); text-align: center; position: relative; }
+  #cta::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,169,110,0.05), transparent 70%); }
+  .cta-inner { position: relative; z-index: 1; }
+  .cta-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem,5vw,4.5rem); font-weight: 300; line-height: 1.15; margin-bottom: 1.5rem; }
+  .cta-title em { color: var(--gold); font-style: italic; }
+  .cta-sub { color: var(--muted); max-width: 480px; margin: 0 auto 3rem; font-size: 0.95rem; }
+
+  footer { border-top: 1px solid var(--border); padding: 2.5rem clamp(1.5rem,8vw,10rem); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+  .footer-logo em { color: var(--gold); font-style: italic; }
+  .footer-copy { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--muted2); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .reveal { opacity:0; transform:translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="index.html" class="nav-logo">5D Business <em>Hub</em></a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="events.html" class="active">Events</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta">Book a call</a>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="about.html">About</a><a href="services.html">Services</a>
+  <a href="events.html">Events</a><a href="contact.html">Contact</a>
+</div>
+
+<section id="hero">
+  <div class="hero-label">Live Events</div>
+  <h1 class="hero-title">No fixed theme.<br><em>Just space for what<br>truly matters.</em></h1>
+  <p class="hero-sub">Not a conference. Not a retreat with a packed schedule. Something rarer — a genuine container for inner transformation, rooted in nature.</p>
+  <div class="hero-buttons">
+    <a href="contact.html" class="btn-gold">Join the waitlist</a>
+    <a href="#what" class="btn-outline">Learn more ↓</a>
+  </div>
+</section>
+
+<section id="what">
+  <div class="two-col">
+    <div class="reveal">
+      <div class="section-label">What this is</div>
+      <h2 class="section-title">An experience you feel<br>before you can <em>describe it.</em></h2>
+      <div class="section-body">
+        <p>Every event is different. Because the people who show up are different. Because what the moment needs is different.</p>
+        <p>What stays consistent is the quality of presence — the safety to be honest, the space to go deeper than usual, and the kind of conversations that don't happen anywhere else.</p>
+        <p>We gather in nature. We slow down. We listen. Limited seats — not as a marketing tactic, but because this work requires real intimacy.</p>
+      </div>
+      <div style="margin-top:3rem;">
+        <div class="detail-row"><div class="detail-key">Format</div><div><div class="detail-val">Intimate gathering</div><div class="detail-sub">Limited seats for genuine depth</div></div></div>
+        <div class="detail-row"><div class="detail-key">Setting</div><div><div class="detail-val">Rooted in nature</div><div class="detail-sub">Carefully chosen locations</div></div></div>
+        <div class="detail-row"><div class="detail-key">Impact</div><div><div class="detail-val">Lasting transformation</div><div class="detail-sub">Not just insight — an embodied shift</div></div></div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s;">
+      <div class="why-box">
+        <span class="why-label">Why it works</span>
+        <div class="why-item"><div class="why-item-title">You'll be among people who take inner work seriously</div><div class="why-item-desc">No small talk. No performative growth. Just honest, grounded presence.</div></div>
+        <div class="why-item"><div class="why-item-title">The container is small so the transformation is real</div><div class="why-item-desc">Intimacy isn't a limitation — it's the entire point.</div></div>
+        <div class="why-item"><div class="why-item-title">Each event is unique and unrepeatable</div><div class="why-item-desc">Not a product. A living experience shaped by everyone in it.</div></div>
+        <div class="why-item"><div class="why-item-title">Nature as a co-facilitator</div><div class="why-item-desc">The environment is chosen intentionally — to support stillness and depth.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonial">
+  <div class="reveal">
+    <div class="bq">"I have never before experienced a day as beautifully facilitated — with such simplicity, humility, and gentleness. I truly felt honoured, and received the balance I needed and the clarity I was searching for."</div>
+    <div class="bq-author">— Bogdan Ungureanu</div>
+  </div>
+</section>
+
+<section id="for-you">
+  <div class="for-you-grid">
+    <div class="reveal">
+      <div class="section-label">Who belongs here</div>
+      <h2 class="section-title">This is<br><em>for you.</em></h2>
+      <div class="section-body"><p>These gatherings aren't for everyone. And that's intentional. The people who come are ready — not perfect, not done, but genuinely open.</p></div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s;">
+      <div class="criterion">You're tired of events where you leave with a notebook full of notes and nothing actually changes.</div>
+      <div class="criterion">You're craving connection that goes beyond networking and small talk.</div>
+      <div class="criterion">You want to be around people who take their inner work as seriously as their outer results.</div>
+      <div class="criterion">You suspect the next level isn't just about doing more — but about becoming something different.</div>
+      <div class="criterion">You're ready to be moved — not just informed.</div>
+    </div>
+  </div>
+</section>
+
+<section id="upcoming">
+  <div class="upcoming-center reveal">
+    <div class="section-label">Upcoming</div>
+    <h2 class="section-title">What's <em>next.</em></h2>
+
+    <div class="upcoming-card">
+      <span class="upcoming-status">Next Event — Retreat</span>
+      <div class="upcoming-title">Free Will Retreat</div>
+      <div class="upcoming-desc">
+        <p>A curated retreat for entrepreneurs and leaders who are ready to step out of the daily rhythm — and into a deeper conversation with themselves and their business.</p>
+        <p>Set in a carefully chosen location, the retreat combines stillness, guided constellation work, and the kind of presence that only becomes possible when you fully disconnect from the ordinary. A small group. An intimate container. A genuine shift.</p>
+        <p>If something in you says yes to this — listen to that.</p>
+      </div>
+      <div class="upcoming-link">
+        <a href="https://retreat.privilegeagency.eu/" target="_blank" rel="noopener" class="btn-outline">Discover the retreat →</a>
+      </div>
+    </div>
+
+    <div class="section-body" style="max-width:520px;margin:0 auto;">
+      <p>Other dates and locations are announced as they take shape. The best way to stay informed is to join the waitlist.</p>
+    </div>
+    <div style="margin-top:2.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="contact.html" class="btn-gold">Join the waitlist</a>
+      <a href="contact.html" class="btn-outline">Get in touch</a>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="cta-inner">
+    <div class="section-label reveal">Ready to begin?</div>
+    <h2 class="cta-title reveal">Reserve your<br><em>place at the table.</em></h2>
+    <p class="cta-sub reveal">Seats are limited intentionally. If you feel called — don't wait for the right moment. This is it.</p>
+    <div class="reveal"><a href="contact.html" class="btn-gold">Join the waitlist</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">5D Business <em>Hub</em></div>
+  <div class="footer-copy">© 2025 5D Business Hub · All rights reserved</div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>60));
+  function openMobile(){document.getElementById('mobileMenu').classList.add('open');}
+  function closeMobile(){document.getElementById('mobileMenu').classList.remove('open');}
+  document.getElementById('hamburger').addEventListener('click',openMobile);
+  document.getElementById('mobileClose').addEventListener('click',closeMobile);
+  document.querySelectorAll('.mobile-menu a').forEach(function(a){a.addEventListener('click',closeMobile);});
+  const obs=new IntersectionObserver(e=>e.forEach(e=>e.isIntersecting&&e.target.classList.add('visible')),{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+</script>
+</body>
+</html>
